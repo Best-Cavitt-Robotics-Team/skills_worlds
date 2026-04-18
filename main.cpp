@@ -212,22 +212,38 @@ ASSET(example_txt); // '.' replaced with "_" to make c++ happy
 //.earlyExitRange
 
 void autonomous() {
+    chassis.setBrakeMode(pros::E_MOTOR_BRAKE_HOLD);
     chassis.setPose(0, 0, -90);
 	chassis.moveToPoint(-19, 0, 1000);
-	chassis.turnToHeading(-180, 250);
+	chassis.turnToHeading(-180, 350);
 	chassis.waitUntilDone();
 	pros::delay(500);
 	scraper1.set_value(true);
 	scraper2.set_value(true);
 	intakebottom.move_velocity(-600);
 	chassis.moveToPoint(-19, -10.5, 1000, {.maxSpeed = 50});
-	chassis.setBrakeMode(pros::E_MOTOR_BRAKE_HOLD);
-	pros::delay(1500);
-	chassis.moveToPose(-23, 0, -225, 900, {.forwards = false, .horizontalDrift = 4, .lead = 0.3, .minSpeed = 50, .earlyExitRange = 5});
-	chassis.moveToPose(-30, 7, -180, 900, {.forwards = false, .horizontalDrift = 4, .lead = 0.8, .minSpeed = 50, .earlyExitRange = 3});
-	chassis.moveToPoint(-30, 45, 2000, {.forwards = false, .maxSpeed = 75, .minSpeed = 50});
-	chassis.setBrakeMode(pros::E_MOTOR_BRAKE_HOLD);
-}
+	pros::delay(2000);
+    scraper1.set_value(false);
+    scraper2.set_value(false);
+    chassis.moveToPose(-26, 7, -180, 1500, {.forwards = false, .horizontalDrift = 4, .lead = 0.4, .minSpeed = 30, .earlyExitRange = 5});
+    chassis.turnToHeading(-175, 250);
+	// chassis.moveToPose(-23, 0, -225, 900, {.forwards = false, .horizontalDrift = 4, .lead = 0.3, .minSpeed = 50, .earlyExitRange = 5});
+	// chassis.moveToPose(-30, 7, -180, 900, {.forwards = false, .horizontalDrift = 4, .lead = 0.8, .minSpeed = 50, .earlyExitRange = 3});
+	chassis.moveToPose(-24, 57, -175, 2000, {.forwards = false, .maxSpeed = 75, .minSpeed = 50}, false);//26
+    pros::delay(100);
+    chassis.swingToHeading(0, DriveSide::LEFT, 500, {.direction = AngularDirection::CW_CLOCKWISE});
+    chassis.moveToPoint(-19, 55, 1000);
+    intaketop.move_velocity(600);
+    pros::delay(1000);
+    intaketop.move_velocity(0);
+    scraper1.set_value(true);
+    scraper2.set_value(true);    
+    chassis.moveToPoint(-19, 70, 1500, {.maxSpeed = 70});
+    pros::delay(2000);
+    chassis.moveToPoint(-19, 60, 1000, {.forwards = false, .maxSpeed = 100, .minSpeed = 70});
+    intaketop.move_velocity(600);
+
+    }
 
 /**
  * Runs in driver control
@@ -277,9 +293,12 @@ void opcontrol() {
             intaketop.move_velocity(0);
         }
         else if(controller.get_digital(pros::E_CONTROLLER_DIGITAL_L2)){
-            intakebottom.move_velocity(-87);
-            intaketop.move_velocity(87);
+            intakebottom.move_velocity(-400);
+            intaketop.move_velocity(400);
             ballblock.set_value(false);
+            pros::delay(3000);
+            intakebottom.move_velocity(-200);
+            intaketop.move_velocity(200);
         }
         else{
             intakebottom.move_velocity(0);
